@@ -1,4 +1,4 @@
-const CACHE_NAME = "attendance-dashboard-shell-20260730-1";
+const CACHE_NAME = "attendance-dashboard-shell-20260730-2";
 const APP_SHELL = [
   "/",
   "/index.html",

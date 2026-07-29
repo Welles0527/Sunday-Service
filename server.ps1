@@ -392,7 +392,7 @@ function Handle-Request {
     if ($path -eq "/api/health" -and $Request.method -eq "GET") {
         Write-JsonResponse -Stream $Stream -StatusCode 200 -Value @{
             ok = $true
-            version = "0.1.0"
+            version = "0.1.1"
         }
         return
     }
@@ -452,7 +452,7 @@ function Handle-Request {
 
     if ($path -eq "/api/info" -and $Request.method -eq "GET") {
         Write-JsonResponse -Stream $Stream -StatusCode 200 -Value @{
-            version = "0.1.0"
+            version = "0.1.1"
             host = [System.Net.Dns]::GetHostName()
             port = $Port
             lanAddresses = @(Get-LanAddresses)

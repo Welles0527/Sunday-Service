@@ -591,6 +591,18 @@ a:focus-visible {
   background: var(--mint-light);
 }
 
+.export-all-button {
+  color: #fff;
+  border-color: var(--forest);
+  background: var(--forest);
+  box-shadow: 0 7px 16px rgba(23, 63, 55, 0.14);
+}
+
+.export-all-button:hover {
+  color: #fff;
+  background: #0f342d;
+}
+
 .main-content {
   width: min(100%, 1480px);
   margin: 0 auto;

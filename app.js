@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "0.1.0";
+  const APP_VERSION = "0.1.1";
   const MAIN_EVENT_TYPE = "主日聚会";
   const REMINDER_WARNING = 2;
   const REMINDER_CRITICAL = 3;
@@ -20,6 +20,7 @@
     logoutButton: document.querySelector("#logout-button"),
     quickAddEvent: document.querySelector("#quick-add-event"),
     installAppButton: document.querySelector("#install-app-button"),
+    exportAllButton: document.querySelector("#export-all-button"),
     dataToolsButton: document.querySelector("#data-tools-button"),
     modalBackdrop: document.querySelector("#modal-backdrop"),
     modal: document.querySelector("#modal"),
@@ -475,6 +476,7 @@
     });
 
     elements.quickAddEvent.addEventListener("click", () => openEventForm());
+    elements.exportAllButton.addEventListener("click", exportJsonBackup);
     elements.dataToolsButton.addEventListener("click", openDataTools);
     elements.modalClose.addEventListener("click", closeModal);
     elements.modalBackdrop.addEventListener("click", (event) => {
@@ -2715,7 +2717,17 @@
     const payload = {
       format: "attendance-dashboard-backup",
       version: 1,
+      appVersion: APP_VERSION,
       exportedAt: nowIso(),
+      summary: {
+        members: app.data.members.length,
+        events: app.data.events.length,
+        attendances: app.data.events.reduce(
+          (total, event) => total + (event.attendees?.length || 0),
+          0,
+        ),
+        followUps: app.data.followUps.length,
+      },
       data: app.data,
     };
     downloadBlob(
