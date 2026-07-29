@@ -372,6 +372,7 @@ function Get-ContentType {
         ".css" { return "text/css; charset=utf-8" }
         ".js" { return "application/javascript; charset=utf-8" }
         ".json" { return "application/json; charset=utf-8" }
+        ".webmanifest" { return "application/manifest+json; charset=utf-8" }
         ".svg" { return "image/svg+xml" }
         ".png" { return "image/png" }
         ".ico" { return "image/x-icon" }
@@ -500,6 +501,12 @@ function Handle-Request {
         "/index.html" = "index.html"
         "/styles.css" = "styles.css"
         "/app.js" = "app.js"
+        "/service-worker.js" = "service-worker.js"
+        "/manifest.webmanifest" = "manifest.webmanifest"
+        "/icons/app-icon.svg" = "icons\app-icon.svg"
+        "/icons/app-icon-180.png" = "icons\app-icon-180.png"
+        "/icons/app-icon-192.png" = "icons\app-icon-192.png"
+        "/icons/app-icon-512.png" = "icons\app-icon-512.png"
         "/vendor/xlsx.full.min.js" = "vendor\xlsx.full.min.js"
     }
 
@@ -519,7 +526,7 @@ function Handle-Request {
     $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
     $headers = @{}
     if ($path -eq "/" -or $path -eq "/index.html") {
-        $headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        $headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
     }
     Write-HttpResponse -Stream $Stream -StatusCode 200 -ContentType (Get-ContentType -Extension ([System.IO.Path]::GetExtension($filePath))) -Body $fileBytes -ExtraHeaders $headers
 }

@@ -4,11 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#173f37" />
+    <meta name="application-name" content="同行簿" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="同行簿" />
     <meta
       name="description"
       content="本地运行的聚会出席登记、分析和连续缺席提醒看板。"
     />
     <title>聚会出席看板</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/app-icon-180.png" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -106,6 +113,10 @@
             <h1 id="page-title">今日同行</h1>
           </div>
           <div class="topbar-actions">
+            <button id="install-app-button" class="quiet-button pwa-install-button" type="button" hidden>
+              <span aria-hidden="true">⇩</span>
+              <span>安装应用</span>
+            </button>
             <button id="data-tools-button" class="quiet-button" type="button">
               <span aria-hidden="true">⇄</span>
               <span>数据工具</span>

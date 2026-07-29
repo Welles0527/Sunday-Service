@@ -19,6 +19,7 @@
     serverLabel: document.querySelector("#server-label"),
     logoutButton: document.querySelector("#logout-button"),
     quickAddEvent: document.querySelector("#quick-add-event"),
+    installAppButton: document.querySelector("#install-app-button"),
     dataToolsButton: document.querySelector("#data-tools-button"),
     modalBackdrop: document.querySelector("#modal-backdrop"),
     modal: document.querySelector("#modal"),
@@ -56,6 +57,7 @@
     pendingImport: null,
     saveChain: Promise.resolve(),
   };
+  let deferredInstallPrompt = null;
 
   function uid(prefix) {
     if (window.crypto?.randomUUID) {
@@ -303,6 +305,8 @@
 
   async function initialize() {
     bindGlobalEvents();
+    setupPwaInstall();
+    registerServiceWorker();
     try {
       const session = await api("/api/session");
       if (session.authenticated) {
@@ -314,6 +318,91 @@
       elements.loginError.textContent = "无法连接本地主机，请重新运行“启动聚会看板”。";
       showLogin();
     }
+  }
+
+  function isStandaloneApp() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function setupPwaInstall() {
+    if (!elements.installAppButton || isStandaloneApp()) return;
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      elements.installAppButton.hidden = false;
+      elements.installAppButton.dataset.installMode = "prompt";
+      elements.installAppButton.querySelector("span:last-child").textContent = "安装应用";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      elements.installAppButton.hidden = true;
+      showToast("同行簿已安装到这台设备。");
+    });
+
+    if (isIos || !window.isSecureContext) {
+      elements.installAppButton.hidden = false;
+      elements.installAppButton.dataset.installMode = "help";
+      elements.installAppButton.querySelector("span:last-child").textContent = "安装说明";
+    }
+
+    elements.installAppButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        openPwaInstallHelp();
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      elements.installAppButton.hidden = true;
+      if (choice.outcome !== "accepted") {
+        showToast("已取消安装，可稍后从浏览器菜单重新安装。");
+      }
+    });
+  }
+
+  function openPwaInstallHelp() {
+    const isSecure = window.isSecureContext;
+    openModal({
+      kicker: "INSTALL PWA",
+      title: "把同行簿安装到设备",
+      html: `
+        <div class="install-guide">
+          <div>
+            <strong>iPhone / iPad</strong>
+            <p>使用 Safari 打开看板，点击“分享”，再选择“添加到主屏幕”。</p>
+          </div>
+          <div>
+            <strong>Android / 电脑</strong>
+            <p>在 Chrome 或 Edge 菜单中选择“安装应用”或“添加到主屏幕”。</p>
+          </div>
+          ${
+            isSecure
+              ? ""
+              : `<p class="notice">当前是局域网 HTTP 地址，可以添加普通桌面快捷方式；要获得完整 PWA 安装和离线界面，需要为主机配置 HTTPS。共享数据仍保存在主机，不会上传到云端。</p>`
+          }
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="button" data-close-modal>知道了</button>
+        </div>`,
+      onOpen: () => {
+        document.querySelector("[data-close-modal]").addEventListener("click", closeModal);
+      },
+    });
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch(() => {
+        // Service workers require localhost or HTTPS. Plain LAN HTTP continues to work as a normal shared site.
+      });
+    });
   }
 
   function showLogin() {

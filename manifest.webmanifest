@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "同行簿 · 聚会出席看板",
+  "short_name": "同行簿",
+  "description": "本地运行、多人共享的聚会出席登记与分析看板。",
+  "lang": "zh-CN",
+  "start_url": "/#analysis",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3e8",
+  "theme_color": "#173f37",
+  "icons": [
+    {
+      "src": "/icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "年度总览",
+      "short_name": "总览",
+      "url": "/#analysis"
+    },
+    {
+      "name": "每周登记",
+      "short_name": "登记",
+      "url": "/#checkin"
+    },
+    {
+      "name": "需要关心",
+      "short_name": "关心",
+      "url": "/#followup"
+    }
+  ]
+}
